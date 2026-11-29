@@ -42,7 +42,7 @@ func TVMoblandPageHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Support up to 4 seasons, extendable
 		seasons := map[string][]map[string]interface{}{}
-		for i := 1; i <= 2; i++ {
+		for i := 1; i <= 4; i++ {
 			seasonNum := fmt.Sprintf("%02d", i)
 			rows, err := db.Query("SELECT * FROM tvshows WHERE catagory=? AND season=? ORDER BY Episode ASC", "MobLand", seasonNum)
 			if err != nil {
@@ -638,7 +638,7 @@ func TVLordOfTheRingsPageHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Support up to 4 seasons, extendable
 		seasons := map[string][]map[string]interface{}{}
-		for i := 1; i <= 2; i++ {
+		for i := 1; i <= 4; i++ {
 			seasonNum := fmt.Sprintf("%02d", i)
 			rows, err := db.Query("SELECT * FROM tvshows WHERE catagory=? AND season=? ORDER BY Episode ASC", "TheLordOfTheRingsTheRingsOfPower", seasonNum)
 			if err != nil {
@@ -1711,7 +1711,7 @@ func TVNCISOriginsPageHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Support up to 4 seasons, extendable
 		seasons := map[string][]map[string]interface{}{}
-		for i := 1; i <= 2; i++ {
+		for i := 1; i <= 3; i++ {
 			seasonNum := fmt.Sprintf("%02d", i)
 			rows, err := db.Query("SELECT * FROM tvshows WHERE catagory=? AND season=? ORDER BY Episode ASC", "NCISOrigins", seasonNum)
 			if err != nil {
@@ -3012,7 +3012,7 @@ func TVSiloPageHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Support up to 4 seasons, extendable
 		seasons := map[string][]map[string]interface{}{}
-		for i := 1; i <= 2; i++ {
+		for i := 1; i <= 3; i++ {
 			seasonNum := fmt.Sprintf("%02d", i)
 			rows, err := db.Query("SELECT * FROM tvshows WHERE catagory=? AND season=? ORDER BY Episode ASC", "Silo", seasonNum)
 			if err != nil {
