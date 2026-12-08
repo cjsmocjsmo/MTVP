@@ -4748,6 +4748,8 @@ func TVBladeRunner2099PageHandler(db *sql.DB) http.HandlerFunc {
 		data := struct {
 			Seasons map[string][]map[string]interface{}
 		}{Seasons: seasons}
+		// fmt.Print("Bladerunner data:")
+		// fmt.Print(data)
 		err = tmpl.Execute(w, data)
 		if err != nil {
 			http.Error(w, "Template execution error: "+err.Error(), http.StatusInternalServerError)

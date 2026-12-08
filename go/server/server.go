@@ -268,7 +268,7 @@ func StartServer() {
 	http.HandleFunc("/tvwestern1923", TV1923PageHandler(db))
 	http.HandleFunc("/tvlittlehouseontheprairie", TVLittleHouseOnThePrairiePageHandler(db))
 	
-	http.HandleFunc("/tvbladerunner2099", TVBladeRunner2099PageHandler(db))
+	http.HandleFunc("/tvactionbladerunner2099", TVBladeRunner2099PageHandler(db))
 
 	wsAddr := os.Getenv("MTVGO_RAW_ADDR")
 	go func() {
