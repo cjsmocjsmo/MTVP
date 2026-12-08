@@ -1,0 +1,17 @@
+[Unit]
+Description=MTVP media catalog web server
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/home/pimedia/FOO
+
+[Service]
+Type=simple
+User=pimedia
+Group=pimedia
+WorkingDirectory=/home/pimedia/MTVP/go
+ExecStart=/home/pimedia/MTVP/go/mtvp
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
