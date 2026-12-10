@@ -193,6 +193,24 @@ func CheechAndChongPageHandler(db *sql.DB) http.HandlerFunc {
 	}
 }
 
+func ChristmasPageHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		images := getCategoryMovieImages(db, "Christmas")
+		tmpl, err := template.ParseFiles("templates/mov/movchristmaspage.html")
+		if err != nil {
+			http.Error(w, "Template parsing error: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		data := struct {
+			Images []map[string]interface{}
+		}{Images: images}
+		err = tmpl.Execute(w, data)
+		if err != nil {
+			http.Error(w, "Template execution error: "+err.Error(), http.StatusInternalServerError)
+		}
+	}
+}
+
 // ChuckNorrisPageHandler serves the Chuck Norris movies page with images from the DB
 func ChuckNorrisPageHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

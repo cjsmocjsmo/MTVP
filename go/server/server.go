@@ -114,6 +114,7 @@ func StartServer() {
 	http.HandleFunc("/charliebrown", CharlieBrownPageHandler(db))
 	http.HandleFunc("/cheechandchong", CheechAndChongPageHandler(db))
 	http.HandleFunc("/chucknorris", ChuckNorrisPageHandler(db))
+	http.HandleFunc("/christmas", ChristmasPageHandler(db))
 	http.HandleFunc("/clinteastwood", ClintEastwoodPageHandler(db))
 	http.HandleFunc("/comedy", ComedyPageHandler(db))
 	http.HandleFunc("/documentary", DocumentaryPageHandler(db))
