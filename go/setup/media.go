@@ -93,6 +93,8 @@ func GetMovieCategory(filename string) string {
 		catagory = "CharlieBrown"
 	} else if strings.Contains(fn, "CheechAndChong") {
 		catagory = "CheechAndChong"
+	} else if strings.Contains(fn, "Christmas") {
+		catagory = "Christmas"
 	} else if strings.Contains(fn, "ChuckNorris") {
 		catagory = "ChuckNorris"
 	} else if strings.Contains(fn, "ClintEastwood") {
