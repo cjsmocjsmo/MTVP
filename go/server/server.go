@@ -177,6 +177,7 @@ func StartServer() {
 	http.HandleFunc("/tvcartoonsjetsons", TVJetsonsPageHandler(db))
 	http.HandleFunc("/tvcartoonsjonnyquest", TVJonnyQuestPageHandler(db))
 	http.HandleFunc("/tvcartoonsspidernoir", TVSpiderNoirPageHandler(db))
+	http.HandleFunc("/tvcartoonsxmen97", TVXMen97PageHandler(db))
 
 	http.HandleFunc("/tvcomedypage", TVComedyPageHandler())
 	http.HandleFunc("/tvcomedydmvpage", TVDMVPageHandler(db))
