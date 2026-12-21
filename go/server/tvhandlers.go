@@ -4795,7 +4795,7 @@ func TVXMen97PageHandler(db *sql.DB) http.HandlerFunc {
 				seasons[seasonNum] = episodes
 			}
 		}
-		tmpl, err := template.ParseFiles("templates/tv/action/tvactionxmen97page.html")
+		tmpl, err := template.ParseFiles("templates/tv/cartoons/tvcartoonsxmen97page.html")
 		if err != nil {
 			http.Error(w, "Template parsing error: "+err.Error(), http.StatusInternalServerError)
 			return
