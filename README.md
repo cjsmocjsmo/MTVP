@@ -73,10 +73,49 @@ The program will:
 
 1. Load `../env/.env`
 2. Open the SQLite database from `MTVGO_DB_PATH`
-3. Create and populate tables
+3. Create missing tables and synchronize configured media directories
 4. Start the HTTP server on `MTVGO_RAW_ADDR:MTVGO_SERVER_PORT`
+
+Synchronization adds new movies, TV shows, videos, and poster images, and removes
+records for missing files. It also removes unreferenced generated thumbnails for
+missing posters. Existing records and unrelated tables are retained. The scan
+runs at startup and can also be requested using `GET` or `POST` on `/update`
+(all configured media), `/movupdate` (movies and movie posters), or `/tvupdate`
+(TV shows and TV posters). When `MTVGO_UPDATE_TOKEN` is configured, supply it in
+the `X-Update-Token` header or the `token` query parameter.
+
+All selected, configured source directories are scanned before database records
+are removed. A missing, unreadable, or invalid configured directory causes the
+scan to fail; startup exits or the update endpoint returns an error. Unconfigured
+directories are skipped, and image records outside configured poster directories
+are left unchanged. Poster directories require their corresponding thumbnail
+directory setting. Update responses include inserted and removed counts in the
+`summary` object. An error during database updates or thumbnail cleanup may leave
+earlier changes in place; correct the error and rerun the scan.
+
+## systemd service
+
+The provided `mtvp.service` starts the compiled binary from the `go/` directory
+and restarts it on failure. Before installing it, build the binary and adjust
+`User`, `Group`, `WorkingDirectory`, `ExecStart`, and `RequiresMountsFor` to
+match the deployment. Ensure that the service user can read `env/.env` and
+the media directories, and can write the database and thumbnail directories.
+Configure systemd mount dependencies for the actual media mounts: an unmounted
+directory that remains accessible but appears empty cannot be distinguished
+from an intentionally empty library.
+
+After checking the unit paths, install and start it with:
+
+```bash
+sudo cp mtvp.service /etc/systemd/system/mtvp.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now mtvp.service
+sudo systemctl status mtvp.service
+```
+
+View startup and scan errors with `journalctl -u mtvp.service`.
 
 ## Notes
 
 - Run the application from `go/` so the relative `.env` path resolves correctly.
-- If media paths are not set, the setup step skips those imports instead of failing.
+- If media paths are not set, the setup step skips those directories.

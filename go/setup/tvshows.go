@@ -60,7 +60,7 @@ func GetTVShowCategory(name string) string {
 	fn2 := filepath.Dir(name)
 	cleaned := filepath.Clean(fn2)
 	parts := strings.Split(cleaned, string(os.PathSeparator))
-	if len(parts) > 0 {
+	if len(parts) > 1 {
 		return parts[len(parts)-2]
 	} else {
 		return "Unknown"

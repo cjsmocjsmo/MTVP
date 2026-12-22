@@ -108,13 +108,23 @@ func InsertImages(db *sql.DB, imgPaths []string, idxStart int, thumbDir string, 
 	jobs := make(chan job, len(imgPaths))
 	results := make(chan result, len(imgPaths))
 	var wg sync.WaitGroup
+	thumbLocks := make(map[string]*sync.Mutex)
+	for _, path := range imgPaths {
+		name := filepath.Base(path)
+		if thumbLocks[name] == nil {
+			thumbLocks[name] = &sync.Mutex{}
+		}
+	}
 
 	worker := func() {
 		defer wg.Done()
 		for j := range jobs {
 			imgId := GenerateImgId(j.path)
 			name := strings.TrimSuffix(filepath.Base(j.path), filepath.Ext(j.path))
+			lock := thumbLocks[filepath.Base(j.path)]
+			lock.Lock()
 			thumbPath, err := CreateThumbnail(j.path, thumbDir)
+			lock.Unlock()
 			if err != nil {
 				results <- result{idx: j.idx, path: j.path, err: fmt.Errorf("failed to create thumbnail for %s: %w", j.path, err)}
 				continue

@@ -153,8 +153,20 @@ func InsertVideos(db *sql.DB, vidPaths []string, idxStart int) error {
 		if res.err != nil {
 			continue
 		}
-		_, err := stmt.Exec(
+		inserted, err := stmt.Exec(
 			res.vidId, res.path, res.size, res.name, res.idx+idxStart+1)
+		if err == nil {
+			var count int64
+			count, err = inserted.RowsAffected()
+			if err == nil && count == 0 {
+				var existing int
+				err = tx.QueryRow("SELECT COUNT(*) FROM videos WHERE VidPath = ?", res.path).Scan(&existing)
+				if err == nil && existing == 0 {
+					_, err = tx.Exec(`INSERT INTO videos (VidId, VidPath, Size, Name, Idx) VALUES (?, ?, ?, ?, ?)`,
+						res.vidId+"-"+GenerateMD5(res.path), res.path, res.size, res.name, res.idx+idxStart+1)
+				}
+			}
+		}
 		if err != nil && firstErr == nil {
 			firstErr = fmt.Errorf("failed to insert video %s: %w", res.path, err)
 		}

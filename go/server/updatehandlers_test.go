@@ -3,6 +3,8 @@ package server
 import (
 	"database/sql"
 	"encoding/json"
+	"image"
+	"image/jpeg"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -48,6 +50,10 @@ func setupUpdateTestDB(t *testing.T) *sql.DB {
 			Name TEXT,
 			Idx INTEGER
 		);`,
+		`CREATE TABLE images (
+			ImgId TEXT, Path TEXT, ImgPath TEXT, Size INTEGER, Name TEXT,
+			ThumbPath TEXT, Idx INTEGER, HttpThumbPath TEXT
+		);`,
 	}
 
 	for _, stmt := range schema {
@@ -60,6 +66,116 @@ func setupUpdateTestDB(t *testing.T) *sql.DB {
 		_ = db.Close()
 	})
 	return db
+}
+
+func TestUpdateHandlerRemovesMissingFilesAndFailsOnMissingDirectory(t *testing.T) {
+	drainUpdateSemaphore()
+	t.Cleanup(drainUpdateSemaphore)
+	t.Setenv("MTVGO_UPDATE_TOKEN", "")
+	t.Setenv("MTVGO_POSTER_PATH", "")
+	t.Setenv("MTVGO_TV_POSTER_PATH", "")
+	base := t.TempDir()
+	moviesDir := filepath.Join(base, "movies")
+	tvDir := filepath.Join(base, "tv")
+	videoDir := filepath.Join(base, "videos")
+	t.Setenv("MTVGO_MOVIES_PATH", moviesDir)
+	t.Setenv("MTVGO_TV_PATH", tvDir)
+	t.Setenv("MTVGO_VIDEOS_PATH", videoDir)
+	movie := filepath.Join(moviesDir, "Action", "Movie.mp4")
+	mustWriteFile(t, movie)
+	mustWriteFile(t, filepath.Join(tvDir, "SciFi", "Show S01E01.mkv"))
+	mustWriteFile(t, filepath.Join(videoDir, "clip.avi"))
+
+	db := setupUpdateTestDB(t)
+	h := UpdateHandler(db)
+	run := func() *httptest.ResponseRecorder {
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, httptest.NewRequest(http.MethodPost, "/update", nil))
+		return rr
+	}
+	if rr := run(); rr.Code != http.StatusOK {
+		t.Fatalf("initial update: %d %s", rr.Code, rr.Body.String())
+	}
+	if err := os.Remove(movie); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("MTVGO_TV_PATH", filepath.Join(base, "missing"))
+	if rr := run(); rr.Code != http.StatusInternalServerError {
+		t.Fatalf("missing directory: %d %s", rr.Code, rr.Body.String())
+	}
+	if got := countRows(t, db, "SELECT COUNT(*) FROM movies"); got != 1 {
+		t.Fatalf("scan failure removed movie: count=%d", got)
+	}
+	t.Setenv("MTVGO_TV_PATH", tvDir)
+	rr := run()
+	if rr.Code != http.StatusOK {
+		t.Fatalf("reconciliation: %d %s", rr.Code, rr.Body.String())
+	}
+	var payload struct {
+		Summary struct {
+			Movies struct {
+				Removed int `json:"removed"`
+			} `json:"movies"`
+		} `json:"summary"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload.Summary.Movies.Removed != 1 || countRows(t, db, "SELECT COUNT(*) FROM movies") != 0 {
+		t.Fatalf("movie removal not reported or applied: %s", rr.Body.String())
+	}
+}
+
+func TestMovieUpdateSynchronizesPosters(t *testing.T) {
+	drainUpdateSemaphore()
+	t.Cleanup(drainUpdateSemaphore)
+	t.Setenv("MTVGO_UPDATE_TOKEN", "")
+	t.Setenv("MTVGO_MOVIES_PATH", "")
+	base := t.TempDir()
+	posters := filepath.Join(base, "posters")
+	thumbs := filepath.Join(base, "thumbs")
+	t.Setenv("MTVGO_POSTER_PATH", posters)
+	t.Setenv("MTVGO_THUMBNAIL_PATH", thumbs)
+	if err := os.MkdirAll(posters, 0755); err != nil {
+		t.Fatal(err)
+	}
+	poster := filepath.Join(posters, "poster.jpg")
+	file, err := os.Create(poster)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jpeg.Encode(file, image.NewRGBA(image.Rect(0, 0, 2, 2)), nil); err != nil {
+		file.Close()
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	db := setupUpdateTestDB(t)
+	handler := MovUpdateHandler(db)
+	run := func() *httptest.ResponseRecorder {
+		rr := httptest.NewRecorder()
+		handler.ServeHTTP(rr, httptest.NewRequest(http.MethodPost, "/movupdate", nil))
+		return rr
+	}
+	if rr := run(); rr.Code != http.StatusOK {
+		t.Fatalf("initial update: %d %s", rr.Code, rr.Body.String())
+	}
+	if countRows(t, db, "SELECT COUNT(*) FROM images") != 1 {
+		t.Fatal("poster was not inserted")
+	}
+	if err := os.Remove(poster); err != nil {
+		t.Fatal(err)
+	}
+	if rr := run(); rr.Code != http.StatusOK {
+		t.Fatalf("remove update: %d %s", rr.Code, rr.Body.String())
+	}
+	if countRows(t, db, "SELECT COUNT(*) FROM images") != 0 {
+		t.Fatal("missing poster was not removed")
+	}
+	if _, err := os.Stat(filepath.Join(thumbs, "poster.jpg")); !os.IsNotExist(err) {
+		t.Fatalf("thumbnail was not removed: %v", err)
+	}
 }
 
 func drainUpdateSemaphore() {

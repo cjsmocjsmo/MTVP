@@ -65,19 +65,11 @@ func Run() error {
 	}
 	log.Println("[SETUP] Tables created.")
 
-	log.Println("[SETUP] Populating movies, TV shows, and videos (serial)...")
-	if err := populateMovies(db); err != nil {
-		return fmt.Errorf("failed to populate movies: %w", err)
+	result, err := Sync(db, SyncAll)
+	if err != nil {
+		return fmt.Errorf("failed to synchronize media: %w", err)
 	}
-	log.Println("[SETUP] Movies populated.")
-	if err := populateTVShows(db); err != nil {
-		return fmt.Errorf("failed to populate tvshows: %w", err)
-	}
-	log.Println("[SETUP] TV shows populated.")
-	if err := populateVideos(db); err != nil {
-		return fmt.Errorf("failed to populate videos: %w", err)
-	}
-	log.Println("[SETUP] Videos populated.")
+	log.Printf("[SETUP] Synchronization complete: %+v", result)
 
 	log.Println("[SETUP] Database setup complete.")
 	return nil
