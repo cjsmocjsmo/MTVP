@@ -4850,7 +4850,7 @@ func TVStarWarsRebelsPageHandler(db *sql.DB) http.HandlerFunc {
 				seasons[seasonNum] = episodes
 			}
 		}
-		tmpl, err := template.ParseFiles("templates/tv/starwars/tvstarwarsrebalspage.html")
+		tmpl, err := template.ParseFiles("templates/tv/starwars/tvstarwarsrebelspage.html")
 		if err != nil {
 			http.Error(w, "Template parsing error: "+err.Error(), http.StatusInternalServerError)
 			return
