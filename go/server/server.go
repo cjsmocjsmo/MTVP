@@ -266,6 +266,7 @@ func StartServer() {
 	http.HandleFunc("/tvstarwarstalesoftheunderworld", TVTalesOfTheUnderworldPageHandler(db))
 	http.HandleFunc("/tvstarwarsthebadbatch", TVTheBadBatchPageHandler(db))
 	http.HandleFunc("/tvstarwarsvisions", TVVisionsPageHandler(db))
+	http.HandleFunc("/tvstarwarsrebels", TVStarWarsRebelsPageHandler(db))
 
 	http.HandleFunc("/tvwesternspage", TVWesternsPageHandler())
 	http.HandleFunc("/tvwestern1923", TV1923PageHandler(db))
