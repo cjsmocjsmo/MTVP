@@ -156,6 +156,7 @@ func StartServer() {
 	http.HandleFunc("/stooges", StoogesPageHandler(db))
 	http.HandleFunc("/superheros", SuperHerosPageHandler(db))
 	http.HandleFunc("/superman", SuperManPageHandler(db))
+	http.HandleFunc("/thehungergames", TheHungerGamesPageHandler(db))
 	http.HandleFunc("/therock", TheRockPageHandler(db))
 	http.HandleFunc("/tinkerbell", TinkerbellPageHandler(db))
 	http.HandleFunc("/tomcruize", TomCruizePageHandler(db))

@@ -1043,6 +1043,24 @@ func SuperManPageHandler(db *sql.DB) http.HandlerFunc {
 	}
 }
 
+func TheHungerGamesPageHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		images := getCategoryMovieImages(db, "TheHungerGames")
+		tmpl, err := template.ParseFiles("templates/mov/movthehungergamespage.html")
+		if err != nil {
+			http.Error(w, "Template parsing error: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		data := struct {
+			Images []map[string]interface{}
+		}{Images: images}
+		err = tmpl.Execute(w, data)
+		if err != nil {
+			http.Error(w, "Template execution error: "+err.Error(), http.StatusInternalServerError)
+		}
+	}
+}
+
 // TheRockPageHandler serves The Rock movies page with images from the DB
 func TheRockPageHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

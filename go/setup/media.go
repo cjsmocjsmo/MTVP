@@ -179,6 +179,8 @@ func GetMovieCategory(filename string) string {
 		catagory = "SuperHeros"
 	} else if strings.Contains(fn, "SuperMan") {
 		catagory = "SuperMan"
+	} else if strings.Contains(fn, "TheHungerGames") {
+		catagory = "TheHungerGames"
 	} else if strings.Contains(fn, "TheRock") {
 		catagory = "TheRock"
 	} else if strings.Contains(fn, "TinkerBell") {
