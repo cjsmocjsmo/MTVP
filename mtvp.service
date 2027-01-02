@@ -8,6 +8,8 @@ RequiresMountsFor=/home/pimedia/FOO
 Type=simple
 User=pimedia
 Group=pimedia
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=WAYLAND_DISPLAY=wayland-0
 WorkingDirectory=/home/pimedia/MTVP/go
 ExecStart=/home/pimedia/MTVP/go/mtvp
 Restart=on-failure
