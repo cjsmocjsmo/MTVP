@@ -7,9 +7,9 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"os/exec"
 	"sync"
-	"time"
 )
 
 func sendJSON(conn *websocket.Conn, v interface{}) {
@@ -43,6 +43,7 @@ func WSHandler(db *sql.DB) http.HandlerFunc {
 type PlayerManager struct {
 	mu      sync.Mutex
 	cmd     *exec.Cmd
+	done    chan struct{} // closed once cmd has exited and been reaped
 	playing bool
 	paused  bool
 	ipcSock string
@@ -57,20 +58,45 @@ func (p *PlayerManager) StartMPV(path string) error {
 	if p.cmd != nil && p.playing {
 		log.Printf("[PlayerManager] Killing existing MPV process")
 		p.cmd.Process.Kill()
-		time.Sleep(500 * time.Millisecond)
+		<-p.done
+		p.playing = false
+		p.paused = false
 	}
 	log.Printf("[PlayerManager] Removing IPC socket: %s", p.ipcSock)
 	_ = exec.Command("rm", "-f", p.ipcSock).Run()
-	p.cmd = exec.Command("mpv", "--fs", "--volume=100", "--input-ipc-server="+p.ipcSock, path)
-	err := p.cmd.Start()
-	if err == nil {
-		log.Printf("[PlayerManager] MPV started successfully for path: %s", path)
-		p.playing = true
-		p.paused = false
-	} else {
+	// Limit output to warnings and errors so the status line doesn't flood the journal
+	cmd := exec.Command("mpv", "--fs", "--volume=100", "--msg-level=all=warn", "--input-ipc-server="+p.ipcSock, path)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	if err := cmd.Start(); err != nil {
 		log.Printf("[PlayerManager] Failed to start MPV for path %s: %v", path, err)
+		return err
 	}
-	return err
+	log.Printf("[PlayerManager] MPV started successfully for path: %s", path)
+	done := make(chan struct{})
+	p.cmd = cmd
+	p.done = done
+	p.playing = true
+	p.paused = false
+	go p.wait(cmd, done)
+	return nil
+}
+
+// wait reaps an MPV process so it doesn't linger as defunct
+func (p *PlayerManager) wait(cmd *exec.Cmd, done chan struct{}) {
+	if err := cmd.Wait(); err != nil {
+		log.Printf("[PlayerManager] MPV exited: %v", err)
+	} else {
+		log.Printf("[PlayerManager] MPV exited")
+	}
+	// Close before locking: StartMPV waits on done while holding the lock
+	close(done)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.cmd == cmd {
+		p.playing = false
+		p.paused = false
+	}
 }
 
 func (p *PlayerManager) StopMPV() {

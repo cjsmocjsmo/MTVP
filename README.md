@@ -104,6 +104,12 @@ Configure systemd mount dependencies for the actual media mounts: an unmounted
 directory that remains accessible but appears empty cannot be distinguished
 from an intentionally empty library.
 
+Movies play through `mpv` in the desktop session of the service user, so that
+user must be logged in (for example with automatic login). The unit sets
+`XDG_RUNTIME_DIR=/run/user/1000` and `WAYLAND_DISPLAY=wayland-0` for a Wayland
+desktop. Change them if `id -u <user>` or the socket name in that directory
+differs.
+
 After checking the unit paths, install and start it with:
 
 ```bash
@@ -113,7 +119,7 @@ sudo systemctl enable --now mtvp.service
 sudo systemctl status mtvp.service
 ```
 
-View startup and scan errors with `journalctl -u mtvp.service`.
+View startup, scan, and `mpv` playback errors with `journalctl -u mtvp.service`.
 
 ## Notes
 
