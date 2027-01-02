@@ -4816,7 +4816,7 @@ func TVStarWarsRebelsPageHandler(db *sql.DB) http.HandlerFunc {
 		seasons := map[string][]map[string]interface{}{}
 		for i := 1; i <= 2; i++ {
 			seasonNum := fmt.Sprintf("%02d", i)
-			rows, err := db.Query("SELECT * FROM tvshows WHERE catagory=? AND season=? ORDER BY Episode ASC", "StarWarsRebels", seasonNum)
+			rows, err := db.Query("SELECT * FROM tvshows WHERE catagory=? AND season=? ORDER BY Episode ASC", "Rebels", seasonNum)
 			if err != nil {
 				log.Println("DB error (StarWarsRebels S", seasonNum, "): ", err)
 				continue
